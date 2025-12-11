@@ -1,4 +1,4 @@
-import state from '../state.js';
+import state from './state.js';
 import {
     THEME_SWITCHER,
     TRANSACTION_FORM,
@@ -8,11 +8,11 @@ import {
     AMOUNT_INPUT,
     TYPE_SELECT,
     DATE_INPUT
-} from '../dom.js';
-import { toggleTheme } from '../components/theme.js';
-import { renderTransactionList } from '../components/transactionList.js';
-import { addTransaction } from '../services/transactions.js';
-import { validateForm, clearForm } from '../services/validation.js';
+} from './dom.js';
+import { toggleTheme } from './components/theme.js';
+import { renderTransactionList } from './components/transactionList.js';
+import { addTransaction } from './services/transactions.js';
+import { validateForm, clearForm } from './services/validation.js';
 
 
 export function setupEventListeners() {
@@ -23,17 +23,23 @@ export function setupEventListeners() {
 
     // Evento de submissão do formulário
     if (TRANSACTION_FORM) {
-        TRANSACTION_FORM.addEventListener('submit', (e) => {
+        TRANSACTION_FORM.addEventListener('submit', async (e) => {
             e.preventDefault();
-            
+
             if (validateForm()) {
-                addTransaction({
-                    description: DESCRIPTION_INPUT.value.trim(),
-                    amount: AMOUNT_INPUT.value,
-                    type: TYPE_SELECT.value,
-                    date: DATE_INPUT.value
-                });
-                clearForm();
+                try {
+                    await addTransaction({
+                        description: DESCRIPTION_INPUT.value.trim(),
+                        amount: AMOUNT_INPUT.value,
+                        type: TYPE_SELECT.value,
+                        date: DATE_INPUT.value
+                    });
+                    clearForm();
+                } catch (error) {
+                    // A transação foi salva localmente mesmo com erro na API
+                    clearForm();
+                    console.warn('Transação salva localmente (API indisponível)');
+                }
             }
         });
     }

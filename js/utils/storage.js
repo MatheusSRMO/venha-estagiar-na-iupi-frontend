@@ -1,4 +1,4 @@
-import { mockData } from '../mock/transactions.js';
+import { mockData } from '../../mock/transactions.js';
 
 const STORAGE_KEYS = {
     TRANSACTIONS: 'transactions',

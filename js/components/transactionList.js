@@ -43,9 +43,14 @@ export function createTransactionElement(transaction) {
 export function attachDeleteListeners() {
     const deleteButtons = document.querySelectorAll('.btn-delete');
     deleteButtons.forEach(button => {
-        button.addEventListener('click', (e) => {
-            const id = parseInt(e.target.dataset.id);
-            deleteTransaction(id);
+        button.addEventListener('click', async (e) => {
+            const id = e.target.dataset.id;
+            try {
+                await deleteTransaction(id);
+            } catch (error) {
+                // Transação foi removida localmente mesmo com erro na API
+                console.warn('Transação removida localmente (API indisponível)');
+            }
         });
     });
 }
